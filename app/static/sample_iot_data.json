@@ -1,0 +1,15 @@
+{
+  "timestamp": "2025-10-14T01:18:00Z",
+  "sensor_id": "BN_001",
+  "location": "Field_A_Section_1",
+  "data": {
+    "temperature": 28.5,
+    "humidity": 72.3,
+    "soil_moisture": 58.7,
+    "light_intensity": 1245,
+    "ph_level": 6.8,
+    "nitrogen": 45.2,
+    "phosphorus": 23.1,
+    "potassium": 67.4
+  }
+}

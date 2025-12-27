@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Banana Leaf Disease Detection System</title>
+    <style>
+        :root {
+            /* Primary Colors */
+            --primary-green: #059669;
+            --secondary-green: #10B981;
+            --accent-yellow: #F59E0B;
+            --warning-red: #DC2626;
+            --background: #F9FAFB;
+            --card-bg: #FFFFFF;
+            --text-primary: #111827;
+            --text-secondary: #6B7280;
+            --border-color: #E5E7EB;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--background);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        .header {
+            background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
+            color: white;
+            padding: 2rem 0;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .simulation-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active,
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 2rem 0;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Disease Detection Section */
+        .detection-section {
+            grid-column: 1 / -1;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--secondary-green);
+            border-radius: 12px;
+            padding: 3rem;
+            text-align: center;
+            background: rgba(16, 185, 129, 0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary-green);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: var(--secondary-green);
+            margin-bottom: 1rem;
+        }
+
+        .sample-images {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .sample-image {
+            background: var(--secondary-green);
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .sample-image:hover {
+            background: var(--primary-green);
+            transform: translateY(-2px);
+        }
+
+        .prediction-result {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(16, 185, 129, 0.05);
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary-green);
+        }
+
+        .prediction-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .confidence-bar {
+            background: #E5E7EB;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: var(--secondary-green);
+            transition: width 1s ease;
+        }
+
+        /* IoT Sensor Cards */
+        .sensor-card {
+            text-align: center;
+        }
+
+        .sensor-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 1rem 0;
+        }
+
+        .sensor-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-optimal {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--secondary-green);
+        }
+
+        .status-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--accent-yellow);
+        }
+
+        .status-critical {
+            background: rgba(220, 38, 38, 0.1);
+            color: var(--warning-red);
+        }
+
+        /* Charts */
+        .chart-container {
+            width: 100%;
+            height: 200px;
+            margin-top: 1rem;
+        }
+
+        .mini-chart {
+            width: 100%;
+            height: 60px;
+            background: linear-gradient(90deg, transparent 0%, var(--secondary-green) 50%, transparent 100%);
+            border-radius: 4px;
+            opacity: 0.3;
+            margin-top: 0.5rem;
+        }
+
+        /* Analytics Table */
+        .analytics-table {
+            grid-column: 1 / -1;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card-bg);
+        }
+
+        th {
+            background: var(--primary-green);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        tr:hover {
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        /* Export Section */
+        .export-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-green);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #047857;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--accent-yellow);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #D97706;
+            transform: translateY(-2px);
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid var(--primary-green);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Hidden sections */
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .upload-area {
+                padding: 2rem 1rem;
+            }
+            
+            .export-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div>
+                    <h1>Smart Banana Leaf Disease Detection System using DenseNet-201</h1>
+                    <div class="simulation-badge">
+                        🟢 SIMULATION MODE ACTIVE
+                    </div>
+                </div>
+                <div class="nav-tabs">
+                    <button class="tab-btn active" onclick="showSection('dashboard')">Dashboard</button>
+                    <button class="tab-btn" onclick="showSection('upload')">Upload</button>
+                    <button class="tab-btn" onclick="showSection('analytics')">Analytics</button>
+                    <button class="tab-btn" onclick="showSection('exports')">Exports</button>
+                    <button class="tab-btn" onclick="showSection('settings')">Settings</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <!-- Dashboard Section -->
+            <div id="dashboard" class="section active">
+                <div class="dashboard-grid">
+                    <!-- Model Performance Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-icon" style="background: rgba(5, 150, 105, 0.1); color: var(--primary-green);">
+                                🧠
+                            </div>
+                            <h3 class="card-title">Model Performance</h3>
+                        </div>
+                        <div class="sensor-value" style="color: var(--secondary-green);">98.12%</div>
+                        <p style="color: var(--text-secondary); font-size: 0.875rem;">DenseNet-201 Accuracy</p>
+                        <div style="margin-top: 1rem; font-size: 0.875rem;">
+                            <div style="display: flex; justify-content: space-between;"><span>Precision:</span><span>99.3%</span></div>
+                            <div style="display: flex; justify-content: space-between;"><span>Recall:</span><span>92.1%</span></div>
+                            <div style="display: flex; justify-content: space-between;"><span>F1-Score:</span><span>95.56%</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Temperature Sensor -->
+                    <div class="card sensor-card">
+                        <div class="card-header">
+                            <div class="card-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--accent-yellow);">
+                                🌡️
+                            </div>
+                            <h3 class="card-title">Temperature</h3>
+                        </div>
+                        <div class="sensor-value" id="temp-value">27.5°C</div>
+                        <div class="sensor-status status-optimal" id="temp-status">Optimal</div>
+                        <div class="mini-chart" id="temp-chart"></div>
+                    </div>
+
+                    <!-- Humidity Sensor -->
+                    <div class="card sensor-card">
+                        <div class="card-header">
+                            <div class="card-icon" style="background: rgba(59, 130, 246, 0.1); color: #3B82F6;">
+                                💧
+                            </div>
+                            <h3 class="card-title">Humidity</h3>
+                        </div>
+                        <div class="sensor-value" id="humidity-value">68.3%</div>
+                        <div class="sensor-status status-optimal" id="humidity-status">Optimal</div>
+                        <div class="mini-chart" id="humidity-chart"></div>
+                    </div>
+
+                    <!-- Soil Moisture Sensor -->
+                    <div class="card sensor-card">
+                        <div class="card-header">
+                            <div class="card-icon" style="background: rgba(139, 69, 19, 0.1); color: #8B4513;">
+                                🌱
+                            </div>
+                            <h3 class="card-title">Soil Moisture</h3>
+                        </div>
+                        <div class="sensor-value" id="soil-value">52.1%</div>
+                        <div class="sensor-status status-optimal" id="soil-status">Optimal</div>
+                        <div class="mini-chart" id="soil-chart"></div>
+                    </div>
+
+                    <!-- Light Intensity Sensor -->
+                    <div class="card sensor-card">
+                        <div class="card-header">
+                            <div class="card-icon" style="background: rgba(251, 191, 36, 0.1); color: #FBB924;">
+                                ☀️
+                            </div>
+                            <h3 class="card-title">Light Intensity</h3>
+                        </div>
+                        <div class="sensor-value" id="light-value">1245 lux</div>
+                        <div class="sensor-status status-optimal" id="light-status">Optimal</div>
+                        <div class="mini-chart" id="light-chart"></div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="card" style="grid-column: 1 / -1;">
+                        <div class="card-header">
+                            <div class="card-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--secondary-green);">
+                                📊
+                            </div>
+                            <h3 class="card-title">Recent Detection Activity</h3>
+                        </div>
+                        <div id="recent-activity">
+                            <div style="padding: 1rem; background: rgba(16, 185, 129, 0.05); border-radius: 8px; margin-bottom: 0.5rem;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span><strong>banana_leaf_001.jpg</strong> - Healthy (94.2%)</span>
+                                    <span style="font-size: 0.875rem; color: var(--text-secondary);">2 min ago</span>
+                                </div>
+                            </div>
+                            <div style="padding: 1rem; background: rgba(220, 38, 38, 0.05); border-radius: 8px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span><strong>banana_leaf_002.jpg</strong> - Black Sigatoka (89.7%)</span>
+                                    <span style="font-size: 0.875rem; color: var(--text-secondary);">5 min ago</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Section -->
+            <div id="upload" class="section">
+                <div class="card detection-section">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--secondary-green);">
+                            🔬
+                        </div>
+                        <h3 class="card-title">Disease Detection Analysis</h3>
+                    </div>
+                    
+                    <div class="upload-area" onclick="document.getElementById('file-input').click()">
+                        <div class="upload-icon">📤</div>
+                        <h3>Upload Banana Leaf Image</h3>
+                        <p>Drag &amp; drop an image or click to browse</p>
+                        <p style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">Supported formats: JPG, PNG, WebP</p>
+                        <input type="file" id="file-input" style="display: none;" accept="image/*" onchange="processImage(this.files[0])">
+                    </div>
+
+                    <h4 style="margin: 2rem 0 1rem 0;">Or Select Sample Image:</h4>
+                    <div class="sample-images">
+                        <div class="sample-image" onclick="processSampleImage('healthy')">
+                            <div style="font-size: 2rem; margin-bottom: 0.5rem;">🌿</div>
+                            <div>Healthy Leaf</div>
+                        </div>
+                        <div class="sample-image" onclick="processSampleImage('sigatoka')">
+                            <div style="font-size: 2rem; margin-bottom: 0.5rem;">🍃</div>
+                            <div>Black Sigatoka</div>
+                        </div>
+                        <div class="sample-image" onclick="processSampleImage('cordana')">
+                            <div style="font-size: 2rem; margin-bottom: 0.5rem;">🟡</div>
+                            <div>Cordana Leaf Spot</div>
+                        </div>
+                        <div class="sample-image" onclick="processSampleImage('pestalotiopsis')">
+                            <div style="font-size: 2rem; margin-bottom: 0.5rem;">🟤</div>
+                            <div>Pestalotiopsis</div>
+                        </div>
+                    </div>
+
+                    <div id="prediction-results" style="display: none;"></div>
+                </div>
+            </div>
+
+            <!-- Analytics Section -->
+            <div id="analytics" class="section">
+                <div class="card analytics-table">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: rgba(147, 51, 234, 0.1); color: #9333EA;">
+                            📈
+                        </div>
+                        <h3 class="card-title">Detection History &amp; Analytics</h3>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Image</th>
+                                    <th>Prediction</th>
+                                    <th>Scientific Name</th>
+                                    <th>Confidence</th>
+                                    <th>Environmental Data</th>
+                                </tr>
+                            </thead>
+                            <tbody id="analytics-tbody">
+                                <tr>
+                                    <td>2025-10-14 01:15:30</td>
+                                    <td>banana_leaf_001.jpg</td>
+                                    <td><span style="color: var(--secondary-green); font-weight: 600;">Healthy</span></td>
+                                    <td>Musa acuminata (Healthy)</td>
+                                    <td>94.2%</td>
+                                    <td>T: 27.5°C, H: 68.3%, SM: 52.1%</td>
+                                </tr>
+                                <tr>
+                                    <td>2025-10-14 01:12:15</td>
+                                    <td>banana_leaf_002.jpg</td>
+                                    <td><span style="color: var(--warning-red); font-weight: 600;">Black Sigatoka</span></td>
+                                    <td>Phyllosticta musae</td>
+                                    <td>89.7%</td>
+                                    <td>T: 29.1°C, H: 78.9%, SM: 48.6%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exports Section -->
+            <div id="exports" class="section">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--accent-yellow);">
+                            📁
+                        </div>
+                        <h3 class="card-title">Data Export &amp; Reports</h3>
+                    </div>
+                    
+                    <p style="margin-bottom: 1.5rem; color: var(--text-secondary);">Export detection logs and sensor data for external analysis and reporting.</p>
+                    
+                    <div class="export-buttons">
+                        <button class="btn btn-primary" onclick="exportToCSV()">
+                            📊 Export CSV Data
+                        </button>
+                        <button class="btn btn-secondary" onclick="generatePDFReport()">
+                            📄 Generate PDF Report
+                        </button>
+                        <button class="btn btn-primary" onclick="exportSensorData()">
+                            🌡️ Export Sensor Logs
+                        </button>
+                    </div>
+
+                    <div style="margin-top: 2rem; padding: 1rem; background: rgba(16, 185, 129, 0.05); border-radius: 8px;">
+                        <h4 style="margin-bottom: 0.5rem;">Export Summary</h4>
+                        <p style="font-size: 0.875rem; color: var(--text-secondary);">Total Records: <span id="total-records">2</span></p>
+                        <p style="font-size: 0.875rem; color: var(--text-secondary);">Date Range: Oct 14, 2025</p>
+                        <p style="font-size: 0.875rem; color: var(--text-secondary);">Last Export: Never</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div id="settings" class="section">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: rgba(107, 114, 128, 0.1); color: #6B7280;">
+                            ⚙️
+                        </div>
+                        <h3 class="card-title">System Settings</h3>
+                    </div>
+                    
+                    <div style="display: grid; gap: 1.5rem;">
+                        <div>
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Update Interval (seconds)</label>
+                            <input type="range" min="1" max="10" value="5" id="update-interval" style="width: 100%;" onchange="updateSettings()">
+                            <span id="interval-display" style="font-size: 0.875rem; color: var(--text-secondary);">5 seconds</span>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Temperature Alert Threshold (°C)</label>
+                            <input type="number" min="15" max="40" value="35" id="temp-threshold" style="padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 4px; width: 100%;" onchange="updateSettings()">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Humidity Alert Threshold (%)</label>
+                            <input type="number" min="30" max="100" value="90" id="humidity-threshold" style="padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 4px; width: 100%;" onchange="updateSettings()">
+                        </div>
+
+                        <div>
+                            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                <input type="checkbox" id="auto-export" checked onchange="updateSettings()">
+                                <span>Enable Auto-Export (Hourly)</span>
+                            </label>
+                        </div>
+
+                        <div style="padding: 1rem; background: rgba(16, 185, 129, 0.05); border-radius: 8px;">
+                            <h4 style="margin-bottom: 0.5rem;">System Status</h4>
+                            <p style="font-size: 0.875rem;">Model: DenseNet-201 (Active)</p>
+                            <p style="font-size: 0.875rem;">Sensors: 4 Connected</p>
+                            <p style="font-size: 0.875rem;">Last Calibration: Oct 14, 2025</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Disease data
+        const diseases = {
+            healthy: {
+                name: "Healthy",
+                scientific_name: "Musa acuminata (Healthy)",
+                description: "Normal banana leaf with no visible disease symptoms",
+                confidence_range: [85, 98],
+                color: "#10B981",
+                recommendations: ["Continue regular monitoring", "Maintain optimal growing conditions", "Regular inspection schedule"]
+            },
+            sigatoka: {
+                name: "Black Sigatoka",
+                scientific_name: "Phyllosticta musae",
+                description: "Fungal disease causing dark spots and leaf streaking",
+                confidence_range: [78, 95],
+                color: "#DC2626",
+                recommendations: ["Apply fungicide treatment", "Improve air circulation", "Remove affected leaves", "Monitor humidity levels"]
+            },
+            cordana: {
+                name: "Cordana Leaf Spot",
+                scientific_name: "Cordana musae",
+                description: "Fungal infection creating circular spots with yellow halos",
+                confidence_range: [80, 94],
+                color: "#F59E0B",
+                recommendations: ["Fungicidal spray application", "Reduce leaf wetness", "Improve drainage", "Cultural control practices"]
+            },
+            pestalotiopsis: {
+                name: "Pestalotiopsis Leaf Blight",
+                scientific_name: "Pestalotiopsis spp.",
+                description: "Fungal pathogen causing irregular brown/gray spots with dark borders",
+                confidence_range: [75, 92],
+                color: "#7C2D12",
+                recommendations: ["Preventive fungicide application", "Remove infected plant material", "Improve ventilation", "Monitor environmental conditions"]
+            }
+        };
+
+        // Sensor configuration
+        const sensors = {
+            temperature: { min: 20, max: 35, optimal_min: 25, optimal_max: 30, unit: "°C" },
+            humidity: { min: 40, max: 90, optimal_min: 60, optimal_max: 80, unit: "%" },
+            soil_moisture: { min: 30, max: 70, optimal_min: 45, optimal_max: 65, unit: "%" },
+            light_intensity: { min: 200, max: 2000, optimal_min: 1000, optimal_max: 1500, unit: "lux" }
+        };
+
+        let currentSensorData = {
+            temperature: 27.5,
+            humidity: 68.3,
+            soil_moisture: 52.1,
+            light_intensity: 1245
+        };
+
+        let detectionHistory = [];
+        let updateInterval = 5000;
+
+        // Initialize app
+        function initializeApp() {
+            updateSensorDisplay();
+            startSensorUpdates();
+        }
+
+        // Show/hide sections
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        // Generate random sensor values
+        function generateSensorValue(sensorType) {
+            const config = sensors[sensorType];
+            const current = currentSensorData[sensorType];
+            
+            // Small random change
+            const change = (Math.random() - 0.5) * 2;
+            let newValue = current + change;
+            
+            // Keep within bounds
+            newValue = Math.max(config.min, Math.min(config.max, newValue));
+            
+            return Math.round(newValue * 10) / 10;
+        }
+
+        // Update sensor display
+        function updateSensorDisplay() {
+            Object.keys(currentSensorData).forEach(sensorType => {
+                const value = currentSensorData[sensorType];
+                const config = sensors[sensorType];
+                const valueElement = document.getElementById(`${sensorType.replace('_', '-')}-value`);
+                const statusElement = document.getElementById(`${sensorType.replace('_', '-')}-status`);
+                
+                if (valueElement) {
+                    valueElement.textContent = `${value}${config.unit}`;
+                }
+                
+                if (statusElement) {
+                    let status = 'optimal';
+                    let statusText = 'Optimal';
+                    
+                    if (value < config.optimal_min || value > config.optimal_max) {
+                        status = 'warning';
+                        statusText = 'Warning';
+                    }
+                    
+                    if (value < config.min * 0.8 || value > config.max * 1.2) {
+                        status = 'critical';
+                        statusText = 'Critical';
+                    }
+                    
+                    statusElement.className = `sensor-status status-${status}`;
+                    statusElement.textContent = statusText;
+                }
+            });
+        }
+
+        // Start sensor updates
+        function startSensorUpdates() {
+            setInterval(() => {
+                Object.keys(currentSensorData).forEach(sensorType => {
+                    currentSensorData[sensorType] = generateSensorValue(sensorType);
+                });
+                updateSensorDisplay();
+            }, updateInterval);
+        }
+
+        // Process uploaded image
+        function processImage(file) {
+            if (!file) return;
+            
+            // Simulate processing
+            showProcessingState();
+            
+            setTimeout(() => {
+                // Random disease selection for demo
+                const diseaseKeys = Object.keys(diseases);
+                const randomDisease = diseaseKeys[Math.floor(Math.random() * diseaseKeys.length)];
+                showPredictionResults(randomDisease, file.name);
+            }, 2500);
+        }
+
+        // Process sample image
+        function processSampleImage(diseaseType) {
+            showProcessingState();
+            
+            setTimeout(() => {
+                showPredictionResults(diseaseType, `sample_${diseaseType}_leaf.jpg`);
+            }, 2500);
+        }
+
+        // Show processing state
+        function showProcessingState() {
+            const resultsDiv = document.getElementById('prediction-results');
+            resultsDiv.style.display = 'block';
+            resultsDiv.innerHTML = `
+                <div style="text-align: center; padding: 2rem;">
+                    <div class="loading"></div>
+                    <p style="margin-top: 1rem;">Processing image with DenseNet-201...</p>
+                    <p style="font-size: 0.875rem; color: var(--text-secondary);">Analyzing leaf structure and patterns</p>
+                </div>
+            `;
+        }
+
+        // Show prediction results
+        function showPredictionResults(diseaseType, filename) {
+            const disease = diseases[diseaseType];
+            const confidence = Math.floor(Math.random() * (disease.confidence_range[1] - disease.confidence_range[0] + 1)) + disease.confidence_range[0];
+            
+            const resultsDiv = document.getElementById('prediction-results');
+            resultsDiv.innerHTML = `
+                <div class="prediction-result">
+                    <div class="prediction-header">
+                        <h3>Detection Results</h3>
+                        <span style="font-size: 0.875rem; color: var(--text-secondary);">Processing time: 2.3s</span>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 1.5rem 0;">
+                        <div>
+                            <h4 style="color: ${disease.color}; margin-bottom: 0.5rem;">${disease.name}</h4>
+                            <p style="font-style: italic; color: var(--text-secondary); margin-bottom: 1rem;">${disease.scientific_name}</p>
+                            <p style="font-size: 0.875rem;">${disease.description}</p>
+                        </div>
+                        
+                        <div>
+                            <div style="font-size: 2rem; font-weight: 700; color: ${disease.color}; margin-bottom: 0.5rem;">${confidence}%</div>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: ${confidence}%; background-color: ${disease.color};"></div>
+                            </div>
+                            <p style="font-size: 0.875rem; color: var(--text-secondary);">Confidence Level</p>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 1.5rem;">
+                        <h4 style="margin-bottom: 1rem;">Recommended Actions:</h4>
+                        <ul style="list-style: none; padding: 0;">
+                            ${disease.recommendations.map(rec => `
+                                <li style="padding: 0.5rem; margin-bottom: 0.5rem; background: rgba(16, 185, 129, 0.05); border-radius: 4px; border-left: 3px solid ${disease.color};">
+                                    • ${rec}
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                    
+                    <div style="margin-top: 1.5rem; padding: 1rem; background: rgba(107, 114, 128, 0.05); border-radius: 8px;">
+                        <h5>Environmental Context:</h5>
+                        <p style="font-size: 0.875rem; margin-top: 0.5rem;">Temperature: ${currentSensorData.temperature}°C | Humidity: ${currentSensorData.humidity}% | Soil Moisture: ${currentSensorData.soil_moisture}%</p>
+                    </div>
+                </div>
+            `;
+            
+            // Add to history
+            const timestamp = new Date().toISOString();
+            detectionHistory.unshift({
+                timestamp,
+                filename,
+                disease: diseaseType,
+                confidence,
+                sensorData: { ...currentSensorData }
+            });
+            
+            updateAnalyticsTable();
+        }
+
+        // Update analytics table
+        function updateAnalyticsTable() {
+            const tbody = document.getElementById('analytics-tbody');
+            tbody.innerHTML = detectionHistory.map(record => {
+                const disease = diseases[record.disease];
+                const date = new Date(record.timestamp).toLocaleString();
+                
+                return `
+                    <tr>
+                        <td>${date}</td>
+                        <td>${record.filename}</td>
+                        <td><span style="color: ${disease.color}; font-weight: 600;">${disease.name}</span></td>
+                        <td>${disease.scientific_name}</td>
+                        <td>${record.confidence}%</td>
+                        <td>T: ${record.sensorData.temperature}°C, H: ${record.sensorData.humidity}%, SM: ${record.sensorData.soil_moisture}%</td>
+                    </tr>
+                `;
+            }).join('');
+            
+            // Update total records
+            const totalRecordsElement = document.getElementById('total-records');
+            if (totalRecordsElement) {
+                totalRecordsElement.textContent = detectionHistory.length + 2; // +2 for existing demo records
+            }
+        }
+
+        // Export functions
+        function exportToCSV() {
+            const csvContent = [
+                ['Timestamp', 'Filename', 'Disease', 'Scientific Name', 'Confidence', 'Temperature', 'Humidity', 'Soil Moisture', 'Light Intensity'],
+                ...detectionHistory.map(record => {
+                    const disease = diseases[record.disease];
+                    return [
+                        record.timestamp,
+                        record.filename,
+                        disease.name,
+                        disease.scientific_name,
+                        `${record.confidence}%`,
+                        `${record.sensorData.temperature}°C`,
+                        `${record.sensorData.humidity}%`,
+                        `${record.sensorData.soil_moisture}%`,
+                        `${record.sensorData.light_intensity} lux`
+                    ];
+                })
+            ].map(row => row.join(',')).join('\n');
+            
+            downloadFile('detection_log.csv', csvContent);
+        }
+
+        function exportSensorData() {
+            const csvContent = [
+                ['Timestamp', 'Temperature', 'Humidity', 'Soil Moisture', 'Light Intensity'],
+                [new Date().toISOString(), currentSensorData.temperature, currentSensorData.humidity, currentSensorData.soil_moisture, currentSensorData.light_intensity]
+            ].map(row => row.join(',')).join('\n');
+            
+            downloadFile('sensor_data.csv', csvContent);
+        }
+
+        function generatePDFReport() {
+            const reportContent = `
+                Smart Banana Leaf Disease Detection Report
+                Generated: ${new Date().toLocaleString()}
+                
+                System Status:
+                - Model: DenseNet-201 (Accuracy: 98.12%)
+                - Active Sensors: 4
+                - Detection Records: ${detectionHistory.length}
+                
+                Current Environmental Conditions:
+                - Temperature: ${currentSensorData.temperature}°C
+                - Humidity: ${currentSensorData.humidity}%
+                - Soil Moisture: ${currentSensorData.soil_moisture}%
+                - Light Intensity: ${currentSensorData.light_intensity} lux
+                
+                Recent Detections:
+                ${detectionHistory.slice(0, 5).map(record => {
+                    const disease = diseases[record.disease];
+                    return `- ${disease.name} (${record.confidence}%) - ${new Date(record.timestamp).toLocaleString()}`;
+                }).join('\n')}
+            `;
+            
+            downloadFile('detection_report.txt', reportContent);
+        }
+
+        function downloadFile(filename, content) {
+            const element = document.createElement('a');
+            element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(content));
+            element.setAttribute('download', filename);
+            element.style.display = 'none';
+            document.body.appendChild(element);
+            element.click();
+            document.body.removeChild(element);
+        }
+
+        // Settings functions
+        function updateSettings() {
+            const intervalSlider = document.getElementById('update-interval');
+            const intervalDisplay = document.getElementById('interval-display');
+            
+            if (intervalSlider && intervalDisplay) {
+                updateInterval = parseInt(intervalSlider.value) * 1000;
+                intervalDisplay.textContent = `${intervalSlider.value} seconds`;
+            }
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', initializeApp);
+    </script>
+</body>
+</html>

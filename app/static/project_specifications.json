@@ -1,0 +1,58 @@
+{
+  "project_name": "Smart Banana Leaf Disease Detection using DenseNet-201",
+  "technologies": {
+    "backend": "Flask (Python)",
+    "frontend": "React.js + TailwindCSS",
+    "ml_model": "DenseNet-201",
+    "database": "JSON/CSV (simulation mode)",
+    "iot_simulation": "MQTT simulation with paho-mqtt"
+  },
+  "disease_types": {
+    "healthy": "Healthy banana leaves (Musa acuminata)",
+    "sigatoka": "Black/Yellow Sigatoka (fungal infection)",
+    "cordana": "Cordana leaf spot (Cordana musae)",
+    "pestalotiopsis": "Pestalotiopsis leaf blight (fungal pathogen)"
+  },
+  "sensor_data_ranges": {
+    "temperature": {
+      "min": 20,
+      "max": 35,
+      "unit": "\u00b0C",
+      "optimal": "25-30\u00b0C"
+    },
+    "humidity": {
+      "min": 40,
+      "max": 90,
+      "unit": "%RH",
+      "optimal": "60-80%"
+    },
+    "soil_moisture": {
+      "min": 30,
+      "max": 70,
+      "unit": "%",
+      "optimal": "45-65%"
+    },
+    "light_intensity": {
+      "min": 200,
+      "max": 2000,
+      "unit": "lux",
+      "optimal": "1000-1500 lux"
+    }
+  },
+  "model_performance": {
+    "architecture": "DenseNet-201",
+    "accuracy": "98.12%",
+    "precision": "99.3%",
+    "recall": "92.1%",
+    "f1_score": "95.56%"
+  },
+  "scientific_names": {
+    "banana_plant": "Musa acuminata",
+    "family": "Musaceae",
+    "common_names": [
+      "Banana",
+      "Wild Banana",
+      "Cavendish Banana"
+    ]
+  }
+}

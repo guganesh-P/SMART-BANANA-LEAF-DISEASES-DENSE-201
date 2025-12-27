@@ -1,0 +1,22 @@
+{
+  "image_id": "IMG_001",
+  "timestamp": "2025-10-14T01:18:00Z",
+  "prediction": {
+    "class": "sigatoka",
+    "confidence": 92.5,
+    "scientific_name": "Musa acuminata",
+    "disease_type": "Black Sigatoka (Phyllosticta musae)",
+    "severity": "moderate",
+    "recommendation": "Apply fungicide treatment, improve drainage"
+  },
+  "sensor_context": {
+    "temperature": 28.5,
+    "humidity": 72.3,
+    "soil_moisture": 58.7,
+    "light_intensity": 1245,
+    "ph_level": 6.8,
+    "nitrogen": 45.2,
+    "phosphorus": 23.1,
+    "potassium": 67.4
+  }
+}
